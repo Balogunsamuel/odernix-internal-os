@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MD
+  STAFF
+}
+
+enum ReportStatus {
+  SUBMITTED
+  REVIEWED
+  ACKNOWLEDGED
+}
+
+enum PlanStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum ActionStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+  OVERDUE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  department   String
+  role         Role      @default(STAFF)
+  isActive     Boolean   @default(true)
+  deletedAt    DateTime? // Soft delete timestamp
+  deletedBy    String?   // User ID who deleted
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  monthlyReports MonthlyReport[]
+  siteLogs       SiteLog[]
+  productionLogs ProductionLog[]
+  resourcePlans  ResourcePlan[]
+  auditLogs      AuditLog[]
+
+  @@index([role, isActive])
+  @@index([deletedAt])
+}
+
+model MonthlyReport {
+  id         String       @id @default(cuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month      Int          // 1-12
+  year       Int          // e.g., 2026
+  monthLabel String       // e.g., "January 2026"
+  activities String       @db.Text
+  challenges String       @db.Text
+  nextPlan   String       @db.Text
+  status     ReportStatus @default(SUBMITTED)
+  reviewedBy String?      // ID of ADMIN/MD who reviewed
+  reviewedAt DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@unique([userId, month, year])
+  @@index([userId])
+  @@index([month, year])
+  @@index([status])
+}
+
+model SiteLog {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date          DateTime
+  site          String
+  activity      String   @db.Text
+  labourCount   Int      @default(0)
+  materialsUsed String?  @db.Text
+  issues        String?  @db.Text
+  photos        String[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+  @@index([site])
+  @@index([date])
+  @@index([userId, date])
+}
+
+model ProductionLog {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date           DateTime
+  blocksProduced Int
+  cementUsed     Int      @default(0)
+  labourCost     Decimal  @db.Decimal(12, 2)
+  otherCosts     Decimal  @db.Decimal(12, 2)
+  totalCost      Decimal  @db.Decimal(12, 2)
+  costPerBlock   Decimal  @db.Decimal(10, 2)
+  notes          String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+  @@index([date])
+  @@index([userId, date])
+}
+
+model ResourcePlan {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activityName String
+  site         String
+  plannedDate  DateTime
+  status       PlanStatus @default(PENDING)
+
+  materials ResourceMaterial[]
+  labour    ResourceLabour[]
+  equipment ResourceEquipment[]
+
+  estimatedCost Decimal   @db.Decimal(12, 2)
+  riskNotes     String?   @db.Text
+  approvedById  String?
+  approvedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([site])
+}
+
+model ResourceMaterial {
+  id             String       @id @default(cuid())
+  resourcePlanId String
+  resourcePlan   ResourcePlan @relation(fields: [resourcePlanId], references: [id], onDelete: Cascade)
+  name           String
+  quantity       Decimal      @db.Decimal(10, 2)
+  unit           String
+  unitCost       Decimal      @db.Decimal(10, 2)
+  totalCost      Decimal      @db.Decimal(12, 2)
+
+  @@index([resourcePlanId])
+}
+
+model ResourceLabour {
+  id             String       @id @default(cuid())
+  resourcePlanId String
+  resourcePlan   ResourcePlan @relation(fields: [resourcePlanId], references: [id], onDelete: Cascade)
+  role           String
+  count          Int
+  dailyRate      Decimal      @db.Decimal(10, 2)
+  days           Int
+  totalCost      Decimal      @db.Decimal(12, 2)
+
+  @@index([resourcePlanId])
+}
+
+model ResourceEquipment {
+  id             String       @id @default(cuid())
+  resourcePlanId String
+  resourcePlan   ResourcePlan @relation(fields: [resourcePlanId], references: [id], onDelete: Cascade)
+  name           String
+  count          Int
+  dailyCost      Decimal      @db.Decimal(10, 2)
+  days           Int
+  totalCost      Decimal      @db.Decimal(12, 2)
+
+  @@index([resourcePlanId])
+}
+
+model ActionItem {
+  id          String       @id @default(cuid())
+  title       String
+  description String?      @db.Text
+  ownerId     String?
+  ownerName   String
+  deadline    DateTime?
+  status      ActionStatus @default(OPEN)
+  priority    Priority     @default(MEDIUM)
+  meetingRef  String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([status])
+  @@index([ownerId])
+  @@index([priority])
+  @@index([status, deadline])
+}
+
+// Audit log for tracking all data changes (20+ year retention)
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  action     String   // CREATE, UPDATE, DELETE, LOGIN, LOGOUT
+  tableName  String   // Which table was affected
+  recordId   String?  // ID of the affected record
+  oldValues  Json?    // Previous values (for UPDATE/DELETE)
+  newValues  Json?    // New values (for CREATE/UPDATE)
+  ipAddress  String?  // Client IP address
+  userAgent  String?  // Browser/client info
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([tableName])
+  @@index([action])
+  @@index([createdAt])
+  @@index([recordId])
+}

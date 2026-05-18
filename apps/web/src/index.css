@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* Light mode - softer, warmer palette with better contrast */
+    --color-background: 250 248 252;
+    --color-background-surface: 255 255 255;
+    --color-background-elevated: 245 241 249;
+    --color-accent: 126 34 206;
+    --color-accent-hover: 147 51 234;
+    --color-accent-light: 192 132 252;
+    --color-text-primary: 30 20 45;
+    --color-text-secondary: 75 60 90;
+    --color-text-muted: 120 110 130;
+    --color-border: 225 218 232;
+    --color-border-hover: 200 188 212;
+    /* Darker status colors for light mode - better contrast */
+    --color-success: 22 163 74;
+    --color-danger: 220 38 38;
+    --color-warning: 180 83 9;
+    --color-info: 37 99 235;
+    --background: 284 20% 98%;
+    --foreground: 272 38% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 272 38% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 272 38% 15%;
+    --primary: 271 81% 47%;
+    --primary-foreground: 286 28% 98%;
+    --secondary: 272 25% 95%;
+    --secondary-foreground: 272 38% 15%;
+    --muted: 272 25% 95%;
+    --muted-foreground: 280 8% 45%;
+    --accent: 271 81% 47%;
+    --accent-foreground: 286 28% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 286 28% 98%;
+    --border: 272 19% 88%;
+    --input: 272 19% 88%;
+    --ring: 271 81% 47%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --color-background: 40 17 59;
+    --color-background-surface: 42 17 59;
+    --color-background-elevated: 67 32 92;
+    --color-accent: 101 2 108;
+    --color-accent-hover: 138 22 145;
+    --color-accent-light: 184 132 188;
+    --color-text-primary: 243 237 246;
+    --color-text-secondary: 193 183 198;
+    --color-text-muted: 149 142 150;
+    --color-border: 75 52 95;
+    --color-border-hover: 122 101 132;
+    --color-success: 34 197 94;
+    --color-danger: 239 68 68;
+    --color-warning: 249 115 22;
+    --color-info: 59 130 246;
+    --background: 275 55% 15%;
+    --foreground: 286 28% 95%;
+    --card: 279 55% 15%;
+    --card-foreground: 286 28% 95%;
+    --popover: 279 55% 15%;
+    --popover-foreground: 286 28% 95%;
+    --primary: 296 96% 22%;
+    --primary-foreground: 286 28% 95%;
+    --secondary: 281 49% 31%;
+    --secondary-foreground: 286 28% 95%;
+    --muted: 281 49% 31%;
+    --muted-foreground: 300 4% 58%;
+    --accent: 296 96% 22%;
+    --accent-foreground: 286 28% 95%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 286 28% 95%;
+    --border: 276 29% 29%;
+    --input: 276 29% 29%;
+    --ring: 296 72% 33%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-text-primary font-sans antialiased;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at top right, rgba(var(--color-accent-light), 0.16), transparent 26%),
+      linear-gradient(180deg, rgba(var(--color-background-elevated), 0.32), rgba(var(--color-background), 0));
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background-surface;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-border-hover;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-background-surface border border-border rounded-lg p-5;
+  }
+
+  .stat-card {
+    @apply bg-background-surface border border-border rounded-lg p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-[0_14px_32px_rgba(12,4,18,0.28)];
+  }
+
+  .btn-primary {
+    @apply bg-accent text-white font-medium px-4 py-2 rounded-md shadow-[0_10px_24px_rgba(101,2,108,0.28)] hover:bg-accent-hover hover:shadow-[0_14px_30px_rgba(101,2,108,0.4)] transition-all;
+  }
+
+  .btn-secondary {
+    @apply bg-background-elevated/70 text-text-primary border border-border px-4 py-2 rounded-md hover:bg-background-elevated hover:border-accent/40 transition-colors;
+  }
+
+  .btn-danger {
+    @apply bg-danger text-white font-medium px-4 py-2 rounded-md hover:bg-red-600 transition-colors;
+  }
+
+  .input {
+    @apply bg-background-elevated/85 border border-border rounded-md px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-accent-light/50 focus:border-accent-light transition-all;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .badge-success {
+    @apply bg-success/20 text-success;
+  }
+
+  .badge-danger {
+    @apply bg-danger/20 text-danger;
+  }
+
+  .badge-warning {
+    @apply bg-warning/20 text-warning;
+  }
+
+  .badge-info {
+    @apply bg-info/20 text-info;
+  }
+
+  .badge-accent {
+    @apply bg-accent/20 text-accent;
+  }
+
+  .table-row {
+    @apply border-b border-border hover:bg-background-elevated/70 transition-colors;
+  }
+}
+
+/* Recharts customization - light mode */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: rgb(var(--color-border));
+}
+
+.recharts-text {
+  fill: rgb(var(--color-text-muted));
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+
+/* Recharts customization - dark mode */
+.dark .recharts-cartesian-grid-horizontal line,
+.dark .recharts-cartesian-grid-vertical line {
+  stroke: #4b345f;
+}
+
+.dark .recharts-text {
+  fill: #958e96;
+}
